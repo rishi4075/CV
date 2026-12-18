@@ -1,0 +1,599 @@
+/* ==========================================================================
+   TASK 4: CSS FUNDAMENTALS
+   External stylesheet for the CV. These are the base (mobile) styles.
+   Layout changes for larger screens live in task5-responsive.css, and
+   animations/dark theme in task7-advanced.css.
+   Contents:
+     1. Design tokens (custom properties)
+     2. Reset and base typography
+     3. Accessibility helpers
+     4. Header and navigation
+     5. Hero
+     6. Cards, timelines and skills
+     7. Buttons
+     8. Projects and dialog
+     9. Contact form
+    10. Footer and small components
+   ========================================================================== */
+
+
+/* 1. DESIGN TOKENS
+   -------------------------------------------------------------------------
+   Colours are stored as custom properties so the whole palette can be changed
+   in one place (and swapped for dark mode in Task 7). An indigo to teal gradient
+   gives the page a modern, tech-focused identity, while neutral surfaces keep the content readable. */
+:root {
+  --bg: #f4f5fb;
+  --surface: #ffffff;
+  --text: #151a2c;
+  --text-muted: #4b5568;      /* 7.6:1 on white, comfortably above the WCAG AA 4.5:1 minimum */
+  --primary: #4338ca;         /* indigo-700: 7:1 on white, used for links and headings */
+  --accent: #0e7490;          /* teal-700: 5.4:1 on white, safe for small text */
+  --accent-soft: #e3f4f8;
+  --border: #dde1ee;
+  --error: #b3261e;
+  --success: #1b6e3c;
+  --focus: #f59e0b;           /* amber focus ring is visible on light and dark backgrounds */
+
+  --gradient: linear-gradient(135deg, #4f46e5 0%, #0e7490 100%);
+  --btn-bg: var(--gradient);
+  --btn-text: #ffffff;
+  --header-bg: rgba(255, 255, 255, 0.85);
+
+  --font-body: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-heading: "Space Grotesk", "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+
+  --radius: 16px;
+  --shadow: 0 4px 16px rgba(30, 27, 75, 0.08);
+  --shadow-lg: 0 16px 36px rgba(30, 27, 75, 0.18);
+  --space: 1rem;
+  --header-height: 64px;
+}
+
+
+/* 2. RESET AND BASE TYPOGRAPHY
+   -------------------------------------------------------------------------
+   border-box makes width calculations include padding, which avoids overflow surprises. */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  /* Anchor links stop below the sticky header instead of hiding behind it */
+  scroll-padding-top: calc(var(--header-height) + 1rem);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  /* rem-based sizing respects the visitor's browser font-size setting, unlike fixed px */
+  font-size: 1rem;
+  /* 1.65 line height keeps paragraphs easy to read, especially for people with dyslexia */
+  line-height: 1.65;
+  color: var(--text);
+  background: var(--bg);
+}
+
+/* A geometric display font for headings contrasts with the friendly body font to create clear hierarchy */
+h1, h2, h3 {
+  font-family: var(--font-heading);
+  line-height: 1.2;
+  margin: 0 0 0.5rem;
+  color: var(--text);
+}
+h1 { font-size: 2.4rem; letter-spacing: -0.02em; }
+h2 { font-size: 1.55rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.6rem; }
+h3 { font-size: 1.15rem; }
+
+/* Small tinted square behind each heading emoji ties the section titles together visually */
+.h-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.2rem; height: 2.2rem;
+  font-size: 1.1rem;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  flex-shrink: 0;
+}
+
+p { margin: 0 0 1rem; }
+ul, ol { padding-left: 1.2rem; margin: 0 0 1rem; }
+li + li { margin-top: 0.3rem; }
+
+a { color: var(--primary); text-underline-offset: 3px; }
+a:hover { color: var(--accent); }
+
+/* Never remove focus outlines without replacing them: keyboard users need to see where they are */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+address { font-style: normal; color: var(--text-muted); margin-bottom: 1.25rem; }
+small { color: var(--text-muted); }
+blockquote { margin: 0; }
+
+
+/* 3. ACCESSIBILITY HELPERS
+   ------------------------------------------------------------------------- */
+/* Hidden visually but still read by screen readers (clip technique, not display:none) */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Skip link sits off screen until it receives keyboard focus */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 1rem;
+  background: var(--primary);
+  color: #fff;
+  padding: 0.6rem 1rem;
+  border-radius: 0 0 8px 8px;
+  z-index: 200;
+}
+.skip-link:focus { top: 0; color: #fff; }
+
+/* Honeypot is moved off screen (not display:none, which some bots detect) */
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px; height: 1px;
+  overflow: hidden;
+}
+
+
+/* 4. HEADER AND NAVIGATION
+   -------------------------------------------------------------------------
+   Sticky so navigation is always one tap away on a single-page site. A translucent background with blur
+   keeps it readable while hinting that content continues underneath. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--header-height);
+  padding: 0.5rem var(--space);
+  background: var(--header-bg);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--text);
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.brand:hover { color: var(--text); }
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: var(--gradient);
+  color: #fff;
+  font-size: 0.9rem;
+}
+
+.header-actions { display: flex; gap: 0.5rem; }
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px; height: 44px;       /* 44px matches the recommended minimum touch target */
+  font: inherit;
+  color: var(--text);
+  background: transparent;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.icon-btn:hover { border-color: var(--primary); }
+
+/* The icons are drawn with CSS so there is no extra file to load */
+.theme-icon::before { content: "\263E"; font-size: 1.25rem; }                           /* moon */
+:root[data-theme="dark"] .theme-icon::before { content: "\2600"; }                      /* sun */
+
+.bars, .bars::before, .bars::after {
+  display: block;
+  width: 20px; height: 2px;
+  background: currentColor;
+  border-radius: 2px;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+.bars { position: relative; }
+.bars::before, .bars::after { content: ""; position: absolute; left: 0; }
+.bars::before { top: -6px; }
+.bars::after  { top: 6px; }
+/* Menu icon morphs into a cross when expanded */
+.menu-btn[aria-expanded="true"] .bars { background: transparent; }
+.menu-btn[aria-expanded="true"] .bars::before { top: 0; transform: rotate(45deg); }
+.menu-btn[aria-expanded="true"] .bars::after  { top: 0; transform: rotate(-45deg); }
+
+.site-nav { width: 100%; }
+/* Only collapse the menu when JavaScript is available to open it again (progressive enhancement) */
+.js .site-nav { display: none; }
+.js .site-nav.is-open { display: block; }
+
+.nav-list { list-style: none; padding: 0.5rem 0; margin: 0; }
+.nav-list li + li { margin-top: 0; }
+.nav-list a {
+  display: block;
+  padding: 0.75rem 0.5rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 8px;
+}
+.nav-list a:hover { color: var(--primary); background: var(--accent-soft); }
+/* aria-current is set by the scroll-spy script, so the styling and the accessible state always match */
+.nav-list a[aria-current="true"] { color: var(--primary); background: var(--accent-soft); }
+
+
+/* 5. HERO
+   -------------------------------------------------------------------------
+   A dark gradient hero gives the page a strong first impression and makes the white name
+   the clear focal point. White on this gradient is above 9:1 contrast. */
+main { max-width: 1100px; margin: 0 auto; padding: var(--space); }
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+  background: linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #0e7490 100%);
+  border-radius: 24px;
+  padding: 2rem 1.25rem 1.25rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-lg);
+}
+.hero h1 { color: #fff; margin-bottom: 0.25rem; }
+.hero a { color: #fff; }
+.hero address { color: #d8e3f5; }
+
+.hero-bg { position: absolute; inset: 0; z-index: -1; }
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(50px);
+  opacity: 0.55;
+}
+.blob-1 { width: 280px; height: 280px; background: #6366f1; top: -80px; right: -60px; }
+.blob-2 { width: 240px; height: 240px; background: #22d3ee; bottom: -90px; left: -60px; opacity: 0.35; }
+
+.hero-inner { display: flex; flex-direction: column; gap: 1.5rem; align-items: flex-start; }
+
+.avatar {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 110px; height: 110px;
+  border-radius: 50%;
+  font-family: var(--font-heading);
+  font-size: 2.4rem;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  border: 3px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block; }
+
+.eyebrow { text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.8rem; font-weight: 700; color: #a5f3fc; margin-bottom: 0.25rem; }
+
+.role {
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #a5f3fc;
+  margin-bottom: 1rem;
+  min-height: 1.6em;               /* reserve the line so the layout does not jump while text types */
+}
+.caret {
+  display: inline-block;
+  width: 2px; height: 1.1em;
+  margin-left: 3px;
+  vertical-align: text-bottom;
+  background: currentColor;
+}
+.summary { color: #e6ecfa; max-width: 62ch; }   /* about 60 characters per line is the sweet spot for reading */
+
+.intro-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0; }
+
+/* Stats strip: glass-style tiles */
+.stats {
+  list-style: none;
+  padding: 0;
+  margin: 1.75rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+.stats li {
+  margin: 0;
+  padding: 0.9rem;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 14px;
+}
+.stats strong { display: block; font-family: var(--font-heading); font-size: 1.9rem; line-height: 1.1; }
+.stats span { font-size: 0.85rem; color: #d8e3f5; }
+
+
+/* 6. CARDS, TIMELINES AND SKILLS
+   -------------------------------------------------------------------------
+   Content sits in white cards on a light page. The slight contrast separates sections
+   without heavy borders, so the eye is led down the page in a clear order. */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.meta { color: var(--text-muted); font-style: italic; margin-bottom: 0.25rem; }
+.dates { color: var(--accent); font-size: 0.9rem; font-weight: 700; margin: 0; }
+.section-note { color: var(--text-muted); font-size: 0.9rem; }
+
+/* Timeline: a vertical rule with a dot per entry shows sequence at a glance */
+.timeline { list-style: none; padding: 0 0 0 1.4rem; margin: 0; border-left: 2px solid var(--border); }
+.timeline-item { position: relative; margin: 0; padding-bottom: 1.5rem; }
+.timeline-item:last-child { padding-bottom: 0; }
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: calc(-1.4rem - 7px);
+  top: 0.35rem;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--gradient);
+  box-shadow: 0 0 0 4px var(--surface);
+}
+.timeline-item header { margin-bottom: 0.35rem; }
+.timeline-item ul { margin-bottom: 0; }
+
+/* Skills: bars give a quick visual comparison, and the written level keeps it accessible */
+.skill-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
+.skill-list li { margin: 0; }
+.skill-head { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.35rem; font-weight: 600; }
+.skill-level { color: var(--text-muted); font-size: 0.85rem; font-weight: 500; }
+.bar { height: 10px; background: var(--border); border-radius: 999px; overflow: hidden; }
+.bar span { display: block; height: 100%; width: var(--level); background: var(--gradient); border-radius: 999px; }
+
+.check-list { list-style: none; padding: 0; margin: 0; }
+.check-list li { padding-left: 1.8rem; position: relative; }
+.check-list li::before {
+  content: "\2713";
+  position: absolute; left: 0; top: 0.1rem;
+  display: grid; place-items: center;
+  width: 1.3rem; height: 1.3rem;
+  border-radius: 50%;
+  font-size: 0.75rem; font-weight: 700;
+  color: #fff; background: var(--accent);
+}
+
+.tag-list { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tag-list li {
+  margin: 0;
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+
+/* 7. BUTTONS
+   -------------------------------------------------------------------------
+   One shared .btn class sets size and shape; variants only change colour.
+   This avoids repeating rules and keeps all buttons visually consistent. */
+.btn {
+  display: inline-block;
+  font: inherit;
+  font-weight: 700;
+  padding: 0.7rem 1.4rem;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+}
+.btn-primary { background: var(--btn-bg); color: var(--btn-text); box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3); }
+.btn-primary:hover { color: var(--btn-text); filter: brightness(1.1); }
+
+.btn-secondary { background: transparent; color: var(--primary); border-color: var(--primary); }
+.btn-secondary:hover { background: var(--primary); color: var(--surface); }
+
+.btn-light { background: rgba(255, 255, 255, 0.12); color: #fff; border-color: rgba(255, 255, 255, 0.55); }
+.btn-light:hover { background: #fff; color: #1e1b4b; }
+
+.btn-link { background: none; color: var(--primary); padding: 0.4rem 0; min-height: 44px; border-radius: 8px; border: 0; }
+.btn-link:hover { color: var(--accent); }
+
+.btn-filter { background: var(--surface); color: var(--text); border-color: var(--border); padding: 0.5rem 1.1rem; }
+.btn-filter:hover { border-color: var(--primary); }
+/* State is shown by aria-pressed so the visual style and the accessible state can never drift apart */
+.btn-filter[aria-pressed="true"] { background: var(--btn-bg); color: var(--btn-text); border-color: transparent; }
+
+
+/* 8. PROJECTS AND DIALOG
+   ------------------------------------------------------------------------- */
+#projects { margin-bottom: 1.5rem; }
+.filter-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+
+.project-grid { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.25rem; }
+.project-grid > li { margin: 0; }
+.project-grid > li[hidden] { display: none; }
+
+.project-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.25rem;
+}
+.project-card p:not(.tag) { flex: 1; color: var(--text-muted); }
+.project-card .btn-link { align-self: flex-start; }
+
+.tag {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.4rem;
+}
+
+/* Native dialog: browsers centre it and render ::backdrop automatically */
+dialog {
+  width: min(560px, 92vw);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+dialog::backdrop { background: rgba(10, 15, 31, 0.65); backdrop-filter: blur(4px); }
+.dialog-body { position: relative; padding: 1.75rem 1.5rem 1.5rem; }
+.dialog-body h3 { font-size: 1.5rem; padding-right: 2.5rem; }
+.dialog-close {
+  position: absolute; top: 0.75rem; right: 0.75rem;
+  width: 44px; height: 44px;
+  font-size: 1.6rem; line-height: 1;
+  color: var(--text);
+  background: transparent;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.dialog-close:hover { border-color: var(--primary); color: var(--primary); }
+
+
+/* 9. CONTACT FORM
+   -------------------------------------------------------------------------
+   Styled to match the cards: same radius, border colour and focus colour. */
+.contact { margin-bottom: 1.5rem; }
+.contact-intro p { color: var(--text-muted); }
+
+.form-field { margin-bottom: 1rem; }
+label { display: block; font-weight: 700; margin-bottom: 0.3rem; font-size: 0.95rem; }
+
+input[type="text"],
+input[type="email"],
+select,
+textarea {
+  width: 100%;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  padding: 0.75rem 0.9rem;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+}
+textarea { resize: vertical; min-height: 140px; }
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+  border-color: var(--primary);
+}
+
+/* Error state is set from JavaScript through aria-invalid, which keeps styling tied to accessibility state.
+   A red border alone fails for colour blind users, so every error also has a written message. */
+[aria-invalid="true"] { border-color: var(--error); }
+[aria-invalid="false"] { border-color: var(--success); }
+
+.field-error { display: block; color: var(--error); font-size: 0.9rem; min-height: 1.3em; margin-top: 0.25rem; }
+.field-meta { display: flex; justify-content: space-between; gap: 1rem; }
+.char-count { color: var(--text-muted); font-size: 0.85rem; margin-top: 0.25rem; white-space: nowrap; }
+
+/* Thin bar that fills as the message approaches the limit */
+.meter { height: 4px; background: var(--border); border-radius: 4px; overflow: hidden; margin-top: 0.25rem; }
+.meter span { display: block; height: 100%; width: 0; background: var(--gradient); transition: width 0.2s ease, background 0.2s ease; }
+.meter span.is-near-limit { background: var(--error); }
+
+.form-status { margin: 1rem 0 0; font-weight: 700; }
+.form-status.success { color: var(--success); }
+.form-status.error { color: var(--error); }
+
+
+/* 10. FOOTER AND SMALL COMPONENTS
+   ------------------------------------------------------------------------- */
+.site-footer {
+  text-align: center;
+  padding: 1.5rem var(--space);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+.site-footer p { margin: 0.25rem 0; }
+
+.joke-text { font-size: 1.15rem; font-style: italic; min-height: 3.4em; padding-left: 1rem; border-left: 4px solid var(--accent); margin-bottom: 1rem; }
+.source { font-size: 0.85rem; color: var(--text-muted); margin: 1rem 0 0; }
+
+/* Toasts */
+.toast-region {
+  position: fixed;
+  left: 50%; bottom: 1.25rem;
+  transform: translateX(-50%);
+  z-index: 300;
+  display: grid; gap: 0.5rem;
+  width: min(92vw, 420px);
+  pointer-events: none;
+}
+.toast {
+  padding: 0.85rem 1.1rem;
+  border-radius: 12px;
+  color: #fff;
+  background: #1e1b4b;
+  box-shadow: var(--shadow-lg);
+  font-weight: 600;
+}
+.toast.success { background: #166534; }
+.toast.error { background: #991b1b; }
+
+.back-to-top {
+  position: fixed;
+  right: 1rem; bottom: 1rem;
+  z-index: 90;
+  width: 48px; height: 48px;
+  font-size: 1.4rem;
+  color: var(--btn-text);
+  background: var(--btn-bg);
+  border: 0;
+  border-radius: 50%;
+  box-shadow: var(--shadow-lg);
+  cursor: pointer;
+}
+.back-to-top[hidden] { display: none; }
+
+.scroll-progress { position: fixed; top: 0; left: 0; right: 0; height: 4px; z-index: 150; }
+.scroll-progress span { display: block; height: 100%; width: 0; background: var(--gradient); }

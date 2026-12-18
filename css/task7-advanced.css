@@ -1,0 +1,174 @@
+/* ==========================================================================
+   TASK 7: ADVANCED CSS
+   Techniques used, and why each one earns its place:
+     - Custom properties for theming: one set of colour tokens is re-declared for dark mode,
+       so no component rules need duplicating.
+     - Animated gradient blobs (transform): give the hero depth without images to download.
+     - Scroll reveal (transition + transform) and staggered delays: guide attention to each section as it enters view.
+     - Skill bars that grow (transform: scaleX): turn static numbers into a moment of feedback.
+     - 3D card tilt (CSS variables set by JavaScript): signals that cards are interactive.
+     - Dialog pop-in and toast slide-in: make state changes feel connected rather than abrupt.
+     - prefers-reduced-motion: all motion is switched off for people who ask for it.
+   Only transform and opacity are animated where possible, because they do not trigger layout
+   and stay smooth even on low powered phones.
+   ========================================================================== */
+
+
+/* ---------- 1. DARK THEME via custom properties ----------
+   The theme is chosen by a data-theme attribute (set in the <head> script and the toggle button).
+   Contrast ratios were checked to stay above WCAG AA (4.5:1) for body text. */
+:root[data-theme="dark"] {
+  --bg: #0a0f1f;
+  --surface: #131a2e;
+  --text: #e8ecf8;
+  --text-muted: #a3aec6;
+  --primary: #a5b4fc;
+  --accent: #67e8f9;
+  --accent-soft: #12303a;
+  --border: #26304a;
+  --error: #ff8a80;
+  --success: #6fd49a;
+  --gradient: linear-gradient(135deg, #818cf8 0%, #22d3ee 100%);
+  --btn-bg: linear-gradient(135deg, #a5b4fc 0%, #67e8f9 100%);
+  --btn-text: #0a0f1f;
+  --header-bg: rgba(10, 15, 31, 0.85);
+  --shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+:root[data-theme="dark"] .brand-mark { color: #0a0f1f; }
+:root[data-theme="dark"] .skip-link { background: #a5b4fc; color: #0a0f1f; }
+:root[data-theme="dark"] .check-list li::before { color: #0a0f1f; }
+:root[data-theme="dark"] .btn-primary { box-shadow: 0 6px 18px rgba(103, 232, 249, 0.2); }
+
+/* Smooth colour change when toggling, limited to colour properties to keep it cheap for the browser */
+body, .card, .project-card, .site-header, .btn, input, select, textarea, dialog {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+
+/* ---------- 2. HERO ANIMATION ---------- */
+@keyframes float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%      { transform: translate(30px, 20px) scale(1.12); }
+}
+.blob-1 { animation: float 12s ease-in-out infinite; }
+.blob-2 { animation: float 15s ease-in-out infinite reverse; }
+
+/* Blinking caret for the typing effect */
+@keyframes blink { 50% { opacity: 0; } }
+.caret { animation: blink 1s steps(1) infinite; }
+
+/* The avatar gently pulses a ring to draw the eye to the person behind the CV */
+@keyframes ring {
+  0%   { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.35); }
+  100% { box-shadow: 0 0 0 22px rgba(255, 255, 255, 0); }
+}
+.avatar { animation: ring 2.6s ease-out infinite; }
+
+
+/* ---------- 3. HOVER AND FOCUS MICRO-INTERACTIONS ---------- */
+.btn { transition: transform 0.15s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, filter 0.2s ease; }
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: scale(0.97); }
+
+.tag-list li { transition: transform 0.2s ease; }
+.tag-list li:hover { transform: translateY(-2px) rotate(-1deg); }
+
+.nav-list a { transition: background-color 0.2s ease, color 0.2s ease; }
+
+/* 3D tilt: JavaScript writes --rx and --ry on mouse move. perspective() gives the tilt depth.
+   Transform and box-shadow are used because they do not trigger layout, so the effect stays smooth. */
+.project-card {
+  transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0));
+  transition: transform 0.2s ease, box-shadow 0.25s ease, background-color 0.3s ease, border-color 0.3s ease;
+  will-change: transform;
+}
+.project-card:hover { --lift: -4px; box-shadow: var(--shadow-lg); }
+
+
+/* ---------- 4. SCROLL REVEAL AND SKILL BARS ----------
+   Content is only hidden when the "js" class exists (set in the <head>), so if JavaScript fails
+   the page is still fully visible. This is progressive enhancement. */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.js .reveal.is-visible { opacity: 1; transform: none; }
+
+/* Staggered entrance: neighbouring items arrive one after another, which reads as a sequence */
+.js .project-grid > li { transition: opacity 0.6s ease, transform 0.6s ease; }
+.js .reveal:not(.is-visible) .project-grid > li { opacity: 0; transform: translateY(20px); }
+.project-grid > li:nth-child(2) { transition-delay: 0.12s; }
+.project-grid > li:nth-child(3) { transition-delay: 0.24s; }
+
+/* Skill bars start collapsed and grow when the card is revealed.
+   scaleX is animated rather than width so the browser can do it on the GPU. */
+.js .bar span { transform: scaleX(0); transform-origin: left; transition: transform 1.1s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.js .is-visible .bar span { transform: scaleX(1); }
+.skill-list li:nth-child(2) .bar span { transition-delay: 0.08s; }
+.skill-list li:nth-child(3) .bar span { transition-delay: 0.16s; }
+.skill-list li:nth-child(4) .bar span { transition-delay: 0.24s; }
+.skill-list li:nth-child(5) .bar span { transition-delay: 0.32s; }
+.skill-list li:nth-child(6) .bar span { transition-delay: 0.40s; }
+.skill-list li:nth-child(7) .bar span { transition-delay: 0.48s; }
+
+
+/* ---------- 5. FORM FEEDBACK, DIALOG, TOAST ---------- */
+/* A short horizontal shake on an invalid field draws attention to the problem
+   without relying on colour alone. */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+.shake { animation: shake 0.3s ease; }
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: none; }
+}
+.field-error:not(:empty), .form-status:not(:empty) { animation: fade-in 0.25s ease; }
+
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+dialog[open] { animation: pop-in 0.25s ease; }
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: none; }
+}
+.toast { animation: toast-in 0.3s ease; }
+.toast.is-leaving { opacity: 0; transform: translateY(8px); transition: opacity 0.3s ease, transform 0.3s ease; }
+
+/* Back-to-top button fades in once shown */
+.back-to-top:not([hidden]) { animation: toast-in 0.3s ease; }
+.back-to-top:hover { transform: translateY(-3px); }
+
+
+/* ---------- 6. JOKE LOADING STATE ----------
+   A pulsing placeholder while the API request is in flight gives feedback that something is happening. */
+@keyframes pulse {
+  0%, 100% { opacity: 0.45; }
+  50%      { opacity: 1; }
+}
+.joke-text[aria-busy="true"] { animation: pulse 1s ease-in-out infinite; }
+
+
+/* ---------- 7. REDUCED MOTION ----------
+   Some people (for example with vestibular disorders) get discomfort from movement.
+   Respecting this OS setting is an accessibility requirement, not a nice-to-have. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  .js .reveal, .js .reveal:not(.is-visible) .project-grid > li { opacity: 1; transform: none; }
+  .js .bar span { transform: none; }
+  .project-card { transform: none !important; }
+}

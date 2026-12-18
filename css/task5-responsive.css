@@ -1,0 +1,102 @@
+/* ==========================================================================
+   TASK 5: RESPONSIVE CSS LAYOUT
+   Mobile-first: the base styles in task4-styles.css already describe the single-column
+   phone layout. This file only ADDS rules as the viewport grows, using min-width queries.
+
+   Breakpoints (chosen where the content starts to look cramped, not for specific devices):
+     600px  : large phones / small tablets
+     900px  : tablets landscape and small laptops
+     1200px : large desktops
+
+   Flexbox vs Grid decisions:
+     - FLEXBOX (one dimension): header bar, nav links, hero row, button rows, filter bar, skill labels.
+       These are rows of items that should wrap and align along a single axis.
+     - GRID (two dimensions): stats tiles, paired content cards, project cards, skill list, contact layout, form rows.
+       These need aligned rows AND columns, so grid keeps cards equal height and tidy.
+   ========================================================================== */
+
+
+/* ---------- 600px and up: tablets and large phones ---------- */
+@media (min-width: 600px) {
+  main { padding: 1.5rem; }
+  .card { padding: 1.75rem; }
+
+  h1 { font-size: 3.2rem; }
+
+  /* FLEXBOX: avatar sits beside the text instead of above it */
+  .hero { padding: 2.5rem 2rem 1.75rem; }
+  .hero-inner { flex-direction: row; align-items: center; gap: 2rem; }
+  .avatar { width: 140px; height: 140px; font-size: 3rem; }
+  .role { font-size: 1.5rem; }
+
+  /* GRID: four equal stat tiles in one row */
+  .stats { grid-template-columns: repeat(4, 1fr); }
+
+  /* GRID: project cards in auto-fitting columns.
+     auto-fit + minmax lets the grid decide the column count, so it also copes with 1 or 2 projects after filtering. */
+  .project-grid { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+
+  /* GRID: name and email sit side by side in the form.
+     Grid keeps both inputs the same width without fiddly percentage maths. */
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+}
+
+
+/* ---------- 900px and up: laptops ---------- */
+@media (min-width: 900px) {
+
+  /* FLEXBOX: header becomes a single row. Brand left, nav centre, actions right.
+     "order" moves the nav between the brand and the buttons without changing the HTML source order
+     (which is the keyboard tab order and screen reader order). */
+  .site-header { padding: 0.5rem 2rem; flex-wrap: nowrap; gap: 1rem; }
+  .brand { order: 1; }
+  .site-nav { order: 2; width: auto; }
+  .header-actions { order: 3; }
+  .menu-btn { display: none; }
+
+  /* The collapsed mobile menu rule is overridden so the nav is always visible on wide screens */
+  .js .site-nav { display: block; }
+  .nav-list { display: flex; gap: 0.25rem; padding: 0; }
+  .nav-list a { padding: 0.5rem 0.9rem; border-radius: 999px; }
+
+  main { padding: 2rem; }
+
+  /* GRID: paired content sections. Two equal columns keep related short sections together,
+     and align-items: stretch gives each pair equal height. */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .two-col > .card { margin-bottom: 1.5rem; }
+
+  /* GRID: skills in two columns so seven short items do not become a very long, narrow list */
+  .skill-list { grid-template-columns: 1fr 1fr; gap: 1.25rem 2.5rem; }
+
+  .project-grid { grid-template-columns: repeat(3, 1fr); }
+
+  /* GRID: contact is split into an intro column and the form so the form is not stretched across a very wide card */
+  .contact { display: grid; grid-template-columns: 1fr 1.6fr; gap: 2rem; align-items: start; }
+  .contact-intro { position: sticky; top: calc(var(--header-height) + 1.5rem); }
+  #contact-form { margin-bottom: 0; }
+
+  .toast-region { left: auto; right: 1.5rem; transform: none; }
+}
+
+
+/* ---------- 1200px and up: large desktops ---------- */
+@media (min-width: 1200px) {
+  /* Increase the max width a little so the layout uses extra space without making line lengths uncomfortable */
+  main { max-width: 1180px; }
+  body { font-size: 1.0625rem; }
+  .hero { padding: 3.5rem 3rem 2.25rem; }
+  h1 { font-size: 3.8rem; }
+}
+
+
+/* ---------- Print: handy for a CV that may be printed or saved as PDF ---------- */
+@media print {
+  .site-header, .skip-link, #contact, #joke, .filter-bar, .site-footer, .back-to-top, .scroll-progress, .toast-region, .project-open { display: none !important; }
+  body { background: #fff; color: #000; }
+  .hero { background: #fff; color: #000; box-shadow: none; border: 1px solid #999; }
+  .hero h1, .hero .role, .hero .summary, .hero address, .eyebrow { color: #000; }
+  .hero-bg, .intro-actions, .avatar { display: none; }
+  .card, .project-card { box-shadow: none; border-color: #999; break-inside: avoid; }
+  .js .reveal { opacity: 1 !important; transform: none !important; }
+}

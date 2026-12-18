@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<!--
+  TASK 3: SEMANTIC HTML STRUCTURE
+  Single-page CV for Rishi Patel.
+  Stylesheets (Tasks 4, 5, 7) and scripts (Tasks 6, 7) are linked below and live in /css and /js.
+-->
+<html lang="en">
+<!-- lang="en" lets screen readers choose the correct pronunciation rules -->
+<head>
+  <meta charset="utf-8">
+  <!-- The viewport meta tag is required for the mobile-first layout in Task 5 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rishi Patel | Web Developer CV</title>
+  <meta name="description" content="Interactive online CV of Rishi Patel, a front-end and full-stack web developer with a BTech in Information Technology Engineering.">
+
+  <!-- TASK 7: tiny inline script that runs before first paint.
+       It marks the page as JavaScript-enabled (so reveal animations only hide content when JS can show it again)
+       and applies the saved theme immediately, which prevents a flash of the wrong colours. -->
+  <script>
+    document.documentElement.classList.add('js');
+    try {
+      var saved = localStorage.getItem('theme');
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+    } catch (e) { /* Storage can be blocked; the default light theme is used instead */ }
+  </script>
+
+  <!-- Web fonts are an enhancement only: if they fail to load, the system fonts named in the CSS are used -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+
+  <!-- Stylesheets are loaded in order so later files can build on earlier ones -->
+  <link rel="stylesheet" href="css/task4-styles.css">
+  <link rel="stylesheet" href="css/task5-responsive.css">
+  <link rel="stylesheet" href="css/task7-advanced.css">
+
+  <!-- "defer" keeps scripts from blocking rendering and runs them after the HTML is parsed -->
+  <script src="js/task6-interactivity.js" defer></script>
+  <script src="js/task7-enhancements.js" defer></script>
+  <script src="js/task7-api.js" defer></script>
+</head>
+
+<body id="top">
+  <!-- Skip link: keyboard and screen reader users can jump past the navigation -->
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <!-- Decorative reading-progress bar (Task 7). aria-hidden because it adds nothing for assistive technology -->
+  <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress-bar"></span></div>
+
+  <!-- <header> is used instead of <div id="header"> because it is a landmark for site-level introductory content -->
+  <header class="site-header">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">RP</span>
+      <span class="brand-name">Rishi Patel</span>
+    </a>
+
+    <div class="header-actions">
+      <!-- A real <button> gives keyboard support and the correct role for free.
+           aria-pressed communicates the on/off state; the accessible name stays constant. -->
+      <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Dark mode">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+      <!-- Menu button is only shown on small screens (see Task 5); aria-expanded reports whether the menu is open -->
+      <button id="menu-toggle" class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Menu">
+        <span class="bars" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <!-- <nav> with an aria-label distinguishes this landmark if more navigation areas are added later -->
+    <nav id="primary-nav" class="site-nav" aria-label="Primary">
+      <ul class="nav-list">
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#education">Education</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Only one <main> per page; it holds the unique content of this document -->
+  <main id="main">
+
+    <!-- INTRODUCTION: professional title and short summary (Task 3 requirement) -->
+    <section id="intro" class="hero" aria-labelledby="intro-title">
+      <!-- Decorative background shapes: hidden from assistive technology -->
+      <div class="hero-bg" aria-hidden="true"><span class="blob blob-1"></span><span class="blob blob-2"></span></div>
+
+      <div class="hero-inner">
+        <div class="avatar"><img src="images/profile.png" alt="Portrait photo of Rishi Patel" width="182" height="212"></div>
+
+        <div class="hero-text">
+          <p class="eyebrow">Hello, I am</p>
+          <h1 id="intro-title">Rishi Patel</h1>
+          <!-- The visible text cycles through roles (Task 7). The static first role is the no-JavaScript fallback.
+               aria-live stays "off" so screen readers are not interrupted every few seconds. -->
+          <p class="role">
+            <span id="typed" data-roles='["Front-End Developer","Full-Stack Web Developer","Responsive Design Enthusiast","React Learner"]'>Front-End Developer</span><span class="caret" aria-hidden="true"></span>
+          </p>
+          <p class="summary">
+            Information Technology graduate who is passionate about front-end and back-end web development,
+            with a keen interest in crafting visually appealing and intuitive user interfaces. Enjoys working with
+            HTML, CSS and JavaScript, and exploring frameworks such as React. Committed to continuous learning
+            and staying up to date with the latest trends in web development.
+          </p>
+          <!-- <address> is the semantic element for contact information of the page owner -->
+          <address>Based in HA2, London, United Kingdom</address>
+          <p class="intro-actions">
+            <a class="btn btn-primary" href="#contact">Get in touch</a>
+            <a class="btn btn-light" href="#projects">View projects</a>
+          </p>
+        </div>
+      </div>
+
+      <!-- A list of facts: <ul> because the stats are unordered and equal. The numbers count up when scrolled into view. -->
+      <ul class="stats" aria-label="At a glance">
+        <li><strong data-count="3">3</strong><span>Projects</span></li>
+        <li><strong data-count="7">7</strong><span>Technologies</span></li>
+        <li><strong data-count="2">2</strong><span>Certificates</span></li>
+        <li><strong data-count="2">2</strong><span>Qualifications</span></li>
+      </ul>
+    </section>
+
+    <!-- WORK EXPERIENCE AND EDUCATION sit side by side on wide screens.
+         This wrapper is a plain <div> because it is purely for layout and has no meaning of its own. -->
+    <div class="two-col">
+
+      <!-- WORK EXPERIENCE -->
+      <section id="experience" class="card reveal" aria-labelledby="experience-title">
+        <h2 id="experience-title"><span class="h-icon" aria-hidden="true">&#9874;</span> Work experience</h2>
+        <!-- An ordered list suits a timeline because the order carries meaning (chronology) -->
+        <ol class="timeline">
+          <li class="timeline-item">
+            <!-- <article> fits because each role is self-contained and could be syndicated on its own.
+                 A plain <div> was rejected because it carries no meaning. -->
+            <article>
+              <header>
+                <h3>Web Development Intern</h3>
+                <!-- TODO: add company name and dates, for example: <p class="meta">Company Name</p> -->
+              </header>
+              <ul>
+                <li>Developed web applications using HTML, CSS, Bootstrap, JavaScript and PHP.</li>
+                <li>Implemented responsive design principles to ensure websites are mobile friendly.</li>
+              </ul>
+            </article>
+          </li>
+        </ol>
+      </section>
+
+      <!-- EDUCATION -->
+      <section id="education" class="card reveal" aria-labelledby="education-title">
+        <h2 id="education-title"><span class="h-icon" aria-hidden="true">&#127891;</span> Education</h2>
+        <ol class="timeline">
+          <li class="timeline-item">
+            <article>
+              <header>
+                <h3>BTech in Information Technology Engineering</h3>
+                <p class="meta">Charotar University of Science &amp; Technology, Changa</p>
+              </header>
+              <!-- <time> with a machine-readable datetime attribute makes dates usable by assistive tech and search engines -->
+              <p class="dates"><time datetime="2022-09">Sep 2022</time> to <time datetime="2025-07">Jul 2025</time></p>
+            </article>
+          </li>
+          <li class="timeline-item">
+            <article>
+              <header>
+                <h3>Diploma in IT Engineering</h3>
+                <p class="meta">R.C Technical Institute, Ahmedabad</p>
+              </header>
+              <p class="dates"><time datetime="2018-07">Jul 2018</time> to <time datetime="2022-07">Jul 2022</time></p>
+            </article>
+          </li>
+        </ol>
+      </section>
+    </div>
+
+    <!-- SKILLS -->
+    <section id="skills" class="card reveal" aria-labelledby="skills-title">
+      <h2 id="skills-title"><span class="h-icon" aria-hidden="true">&#9889;</span> Skills</h2>
+      <p class="section-note">A written level is shown next to every bar, so the information never depends on the graphic alone.</p>
+      <!-- A list is used because skills are unranked items; screen readers announce "list, 7 items".
+           The bar is decorative (aria-hidden); the text label carries the meaning. -->
+      <ul class="skill-list">
+        <li style="--level: 90%">
+          <div class="skill-head"><span class="skill-name">HTML</span><span class="skill-level">Advanced</span></div>
+          <div class="bar" aria-hidden="true"><span></span></div>
+        </li>
+        <li style="--level: 85%">
+          <div class="skill-head"><span class="skill-name">CSS</span><span class="skill-level">Advanced</span></div>
+          <div class="bar" aria-hidden="true"><span></span></div>
+        </li>
+        <li style="--level: 85%">
+          <div class="skill-head"><span class="skill-name">Responsive Web Design</span><span class="skill-level">Advanced</span></div>
+          <div class="bar" aria-hidden="true"><span></span></div>
+        </li>
+        <li style="--level: 75%">
+          <div class="skill-head"><span class="skill-name">JavaScript</span><span class="skill-level">Proficient</span></div>
+          <div class="bar" aria-hidden="true"><span></span></div>
+        </li>
+        <li style="--level: 75%">
+          <div class="skill-head"><span class="skill-name">Bootstrap</span><span class="skill-level">Proficient</span></div>
+          <div class="bar" aria-hidden="true"><span></span></div>
+        </li>
+        <li style="--level: 60%">
+          <div class="skill-head"><span class="skill-name">PHP</span><span class="skill-level">Intermediate</span></div>
+          <div class="bar" aria-hidden="true"><span></span></div>
+        </li>
+        <li style="--level: 65%">
+          <div class="skill-head"><span class="skill-name">C++</span><span class="skill-level">Intermediate</span></div>
+          <div class="bar" aria-hidden="true"><span></span></div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- PROJECTS (filtered and opened in a dialog by the Task 6 script) -->
+    <section id="projects" class="reveal" aria-labelledby="projects-title">
+      <h2 id="projects-title"><span class="h-icon" aria-hidden="true">&#128736;</span> Projects</h2>
+
+      <!-- role="group" with a label tells assistive tech that these buttons belong together -->
+      <div class="filter-bar" role="group" aria-label="Filter projects by type">
+        <button type="button" class="btn btn-filter" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="btn btn-filter" data-filter="portal" aria-pressed="false">Web portals</button>
+        <button type="button" class="btn btn-filter" data-filter="mern" aria-pressed="false">MERN stack</button>
+      </div>
+      <!-- Polite live region: announces the result of filtering without stealing focus -->
+      <p id="filter-status" class="visually-hidden" role="status" aria-live="polite"></p>
+
+      <!-- TODO: fill in data-tech (comma separated) and data-repo (GitHub link) for each project to enrich the pop-up.
+           They are left empty rather than guessed so the CV only states facts. -->
+      <ul class="project-grid" id="project-list">
+        <li data-category="portal">
+          <article class="project-card" data-tilt>
+            <p class="tag">Web portal</p>
+            <h3>Car rental portal</h3>
+            <p>A web-based platform that facilitates the rental of vehicles to customers.</p>
+            <button type="button" class="btn btn-link project-open"
+                    data-type="Web portal"
+                    data-details="A web-based platform that facilitates the rental of vehicles to customers."
+                    data-tech="" data-repo="">View details <span aria-hidden="true">&rarr;</span></button>
+          </article>
+        </li>
+        <li data-category="portal">
+          <article class="project-card" data-tilt>
+            <p class="tag">Web portal</p>
+            <h3>Furniture supply management</h3>
+            <p>A website designed to streamline the processes involved in managing and supplying furniture items.</p>
+            <button type="button" class="btn btn-link project-open"
+                    data-type="Web portal"
+                    data-details="A website designed to streamline the processes involved in managing and supplying furniture items."
+                    data-tech="" data-repo="">View details <span aria-hidden="true">&rarr;</span></button>
+          </article>
+        </li>
+        <li data-category="mern">
+          <article class="project-card" data-tilt>
+            <p class="tag">MERN stack</p>
+            <h3>Quiz for placement</h3>
+            <p>Assesses MERN stack expertise through multiple-choice questions with real-time feedback, facilitating recruitment for MERN stack roles.</p>
+            <button type="button" class="btn btn-link project-open"
+                    data-type="MERN stack"
+                    data-details="Assesses MERN stack expertise through multiple-choice questions with real-time feedback, facilitating recruitment for MERN stack roles."
+                    data-tech="MongoDB, Express, React, Node.js" data-repo="">View details <span aria-hidden="true">&rarr;</span></button>
+          </article>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ACHIEVEMENTS AND INTERESTS side by side on wide screens -->
+    <div class="two-col">
+      <section id="achievements" class="card reveal" aria-labelledby="achievements-title">
+        <h2 id="achievements-title"><span class="h-icon" aria-hidden="true">&#127942;</span> Achievements</h2>
+        <ul class="check-list">
+          <li>Introduction to C++ certificate</li>
+          <li>MongoDB certificate</li>
+        </ul>
+      </section>
+
+      <section id="interests" class="card reveal" aria-labelledby="interests-title">
+        <h2 id="interests-title"><span class="h-icon" aria-hidden="true">&#10024;</span> Interests</h2>
+        <p>
+          Building accessible, responsive interfaces, exploring React and other JavaScript frameworks,
+          and keeping up with new trends in web development.
+        </p>
+      </section>
+    </div>
+
+    <!-- TASK 7 API FEATURE: <aside> is used because the joke is tangential to the main CV content -->
+    <aside id="joke" class="card joke-card reveal" aria-labelledby="joke-title">
+      <h2 id="joke-title"><span class="h-icon" aria-hidden="true">&#128516;</span> Developer joke</h2>
+      <!-- aria-live="polite" announces new content once loaded; aria-busy is toggled by the script during requests -->
+      <blockquote class="joke-text" id="joke-text" aria-live="polite" aria-busy="false">Loading a joke...</blockquote>
+      <button id="joke-button" class="btn btn-secondary" type="button">Another one</button>
+      <p class="source">Jokes provided by <a href="https://v2.jokeapi.dev/" rel="noopener noreferrer">JokeAPI</a>.</p>
+    </aside>
+
+    <!-- CONTACT FORM -->
+    <section id="contact" class="contact reveal" aria-labelledby="contact-title">
+      <div class="contact-intro">
+        <h2 id="contact-title"><span class="h-icon" aria-hidden="true">&#9993;</span> Get in touch</h2>
+        <p>Whether it is a job opportunity, a project idea or feedback on this site, send a message using the form. All fields are required.</p>
+      </div>
+
+      <!-- novalidate turns off the browser's default bubbles so the custom, accessible messages from Task 6 are used.
+           The type, required and length attributes remain as a fallback and as semantic hints. -->
+      <form id="contact-form" class="card" action="#" method="post" novalidate>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="name">Full name</label>
+            <input id="name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="60"
+                   aria-describedby="name-error">
+            <span id="name-error" class="field-error" aria-live="polite"></span>
+          </div>
+
+          <div class="form-field">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" autocomplete="email" required maxlength="254"
+                   aria-describedby="email-error">
+            <span id="email-error" class="field-error" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="subject">Reason for contact</label>
+          <select id="subject" name="subject" required aria-describedby="subject-error">
+            <option value="">Choose an option</option>
+            <option value="job">Job or internship opportunity</option>
+            <option value="project">Project collaboration</option>
+            <option value="feedback">Feedback on this site</option>
+            <option value="other">Something else</option>
+          </select>
+          <span id="subject-error" class="field-error" aria-live="polite"></span>
+        </div>
+
+        <div class="form-field">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="6" required minlength="20" maxlength="1000"
+                    aria-describedby="message-error message-count"></textarea>
+          <div class="field-meta">
+            <span id="message-error" class="field-error" aria-live="polite"></span>
+            <span id="message-count" class="char-count">0 / 1000</span>
+          </div>
+          <!-- Visual progress toward the limit (Task 6 script updates it); decorative, the count above is the accessible version -->
+          <div class="meter" aria-hidden="true"><span id="message-meter"></span></div>
+        </div>
+
+        <!-- Honeypot field: hidden from people, but simple bots tend to fill it in.
+             tabindex and aria-hidden keep it out of the keyboard and screen reader flow. -->
+        <div class="honeypot" aria-hidden="true">
+          <label for="website">Leave this field empty</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+
+        <button class="btn btn-primary" type="submit">Send message</button>
+        <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <!-- <footer> marks closing information for the page -->
+  <footer class="site-footer">
+    <p><small>&copy; 2026 Rishi Patel. Built with HTML, CSS and JavaScript.</small></p>
+    <p><a href="#top">Back to top</a></p>
+  </footer>
+
+  <!-- PROJECT DETAIL DIALOG (Task 6). The native <dialog> element gives focus trapping, Escape-to-close
+       and a backdrop for free, which is why it was chosen over a hand-built <div> modal. -->
+  <dialog id="project-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-body">
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close project details">&times;</button>
+      <p class="tag" id="dialog-type"></p>
+      <h3 id="dialog-title"></h3>
+      <p id="dialog-desc"></p>
+      <ul class="tag-list" id="dialog-tech" aria-label="Technologies used"></ul>
+      <p><a class="btn btn-primary" id="dialog-repo" href="#" target="_blank" rel="noopener noreferrer" hidden>View on GitHub</a></p>
+    </div>
+  </dialog>
+
+  <!-- Toast notifications: a polite live region so screen readers hear the message without focus moving -->
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+
+  <!-- Back-to-top button, revealed after scrolling (Task 7) -->
+  <button id="back-to-top" class="back-to-top" type="button" aria-label="Back to top" hidden>&#8593;</button>
+</body>
+</html>
